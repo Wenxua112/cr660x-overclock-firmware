@@ -22,6 +22,18 @@ fi
 # 只适用于 5.10 内核 + MT7621；Heleguo/lede 正是 5.10 + CR660X。
 # 前提：bootloader 留下的 clk_sel==1 才会写 PLL，刷好后看启动日志
 # cpu clk / bogomips 验证是否真的 1000MHz。
+#
+# 2026-12-19 实测修正：Heleguo/lede 自带的同名补丁是只读版——
+# 只有 "pll = rt_memc_r32(MEMC_REG_CPU_PLL);" 读 PLL 算频率，
+# 没有写 PLL 的 "pll |= (0x...);" 行（FBDIV 定义为
+# "#define MEMC_REG_CPU_PLL_FBDIV_SHIFT 4" / MASK 0x7f，
+# PREDIV SHIFT 12 / MASK 0x3）。社区版在此基础上多 4 行：
+#   pll &= ~(0x7ff);
+#   pll |= (0x362);   <- 改为 0x312 即 1000MHz
+#   rt_memc_w32(pll,MEMC_REG_CPU_PLL);
+#   for(i=0;i<1024;i++);
+# 所以自带补丁若无写入行，必须用社区版补丁整体覆盖同名文件
+# （绝不能叠加第二份，会重复定义 ralink_clk_init）。
 PATCH_DIR="target/linux/ramips/patches-5.10"
 if [ ! -d "$PATCH_DIR" ]; then
   echo "::error::$PATCH_DIR not found - kernel is not 5.10, overclock patch does not apply. Aborting."
@@ -29,24 +41,38 @@ if [ ! -d "$PATCH_DIR" ]; then
 fi
 EXISTING="$(grep -rl 'ralink_clk_init' "$PATCH_DIR" 2>/dev/null | head -n1 || true)"
 if [ -n "$EXISTING" ]; then
-  # 源码已自带同类补丁：只改 PLL 写入值，绝不叠加第二份（会重复定义）
   echo "Existing cpu-clk patch found: $EXISTING"
-  grep -n 'pll |=' "$EXISTING" || true
-  sed -i -E 's/pll \|= \(0x[0-9a-fA-F]+\);/pll |= (0x312);/' "$EXISTING"
+  echo "--- PLL/FBDIV lines before edit ---"
+  grep -nE 'PLL|FBDIV|pll' "$EXISTING" || true
+  if grep -q 'pll |= (0x' "$EXISTING"; then
+    # 已是带写入的超频版：只改 PLL 写入值到 1000MHz
+    sed -i -E 's/pll \|= \(0x[0-9a-fA-F]+\);/pll |= (0x312);/' "$EXISTING"
+  else
+    # 只读版（Heleguo 自带）：用社区版补丁覆盖同名文件，再改写入值。
+    # 若补丁上下文与 Heleguo 内核对不上，编译会在打补丁阶段直接失败，
+    # 不会产出固件，属于安全失败。
+    echo "Existing patch is read-only (no PLL write); replacing with community overclock patch."
+    git clone --depth 1 https://github.com/hugcabbage/shared-lede.git /tmp/shared-lede
+    cp /tmp/shared-lede/extra-files/322-mt7621-fix-cpu-clk-add-clkdev.patch "$EXISTING"
+    rm -rf /tmp/shared-lede
+    sed -i 's/pll |= (0x362);/pll |= (0x312);/' "$EXISTING"
+  fi
 else
   # 源码没有：取社区补丁，改成 1000MHz 后放进 patches-5.10。
-  # 若补丁上下文与 Heleguo 内核对不上，编译会在打补丁阶段直接失败，
-  # 不会产出固件，属于安全失败。
   git clone --depth 1 https://github.com/hugcabbage/shared-lede.git /tmp/shared-lede
   cp /tmp/shared-lede/extra-files/322-mt7621-fix-cpu-clk-add-clkdev.patch "$PATCH_DIR/"
   rm -rf /tmp/shared-lede
-  sed -i 's/pll |= (0x362);/pll |= (0x312);/' \
-    "$PATCH_DIR/322-mt7621-fix-cpu-clk-add-clkdev.patch"
   EXISTING="$PATCH_DIR/322-mt7621-fix-cpu-clk-add-clkdev.patch"
+  echo "--- PLL/FBDIV lines before edit ---"
+  grep -nE 'PLL|FBDIV|pll' "$EXISTING" || true
+  sed -i 's/pll |= (0x362);/pll |= (0x312);/' "$EXISTING"
 fi
-if ! grep -q 'pll |= (0x312);' "$EXISTING"; then
-  echo "::error::Overclock value 0x312 (1000MHz) not present in $EXISTING after edit. Aborting."
-  grep -n 'pll |=' "$EXISTING" || true
+echo "--- PLL/FBDIV lines after edit ---"
+grep -nE 'PLL|FBDIV|pll' "$EXISTING" || true
+if ! grep -q 'pll |= (0x312);' "$EXISTING" || \
+   ! grep -q 'rt_memc_w32(pll,MEMC_REG_CPU_PLL);' "$EXISTING"; then
+  echo "::error::Overclock write 0x312 (1000MHz) not present in $EXISTING after edit. Aborting."
+  grep -n 'pll' "$EXISTING" || true
   exit 1
 fi
 echo "CPU overclock patch ready (1000MHz): $EXISTING"
