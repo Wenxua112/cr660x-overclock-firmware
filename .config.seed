@@ -20,3 +20,14 @@ CONFIG_PACKAGE_dnsmasq-full=y
 # 2) 包名在 Heleguo 源码/feeds 里是否存在未实测，defconfig 会静默丢弃
 #    不存在的包；workflow 的 Verify 步骤会检查这三个包是否真的选上。
 # 3) 超频 1000MHz 不是 config 项，靠 diy-part2 里的 5.10 内核 PLL 补丁。
+
+# --- 精简 LEDE 默认插件（2026-12-19 第一次 verify 后）---
+# 保留 luci-app-firewall、luci-app-mtk（闭源 WiFi 配置）、
+# luci-app-package-manager 和 bootstrap 主题。
+CONFIG_PACKAGE_luci-app-arpbind=n
+CONFIG_PACKAGE_luci-app-filetransfer=n
+CONFIG_PACKAGE_luci-app-oui=n
+CONFIG_PACKAGE_luci-app-rclone=n
+CONFIG_PACKAGE_luci-app-ssr-plus=n
+CONFIG_PACKAGE_luci-app-upnp=n
+CONFIG_PACKAGE_luci-app-wol=n
