@@ -1,6 +1,12 @@
 #!/bin/bash
 # diy-part2：在 feeds 安装后、编译前执行，工作目录是源码根目录。
 set -e
+# --- OpenClash：源码/feeds 里已有就用已有的，没有才拉官方仓库 ---
+if [ ! -d package/feeds/luci/luci-app-openclash ] && [ ! -d package/luci-app-openclash ]; then
+  git clone --depth 1 https://github.com/vernesong/OpenClash.git /tmp/openclash-src
+  cp -r /tmp/openclash-src/luci-app-openclash package/luci-app-openclash
+  rm -rf /tmp/openclash-src
+fi
 
 # --- CPU 超频到 1000MHz（880 -> 1000）---
 # 原理（2026-12-19 核对 hugcabbage/shared-lede 的 1100MHz 实现）：
