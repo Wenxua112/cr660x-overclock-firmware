@@ -1,8 +1,8 @@
 #!/bin/bash
 # diy-part1：在 feeds update/install 之前执行，工作目录是源码根目录。
-# 默认什么都不做。Heleguo 源码自带 feeds 内容未确认，
-# 追加第三方 feed 前先确认不重名，并保留下面的防重复判断。
-#
-# 例：追加 helloworld feed（需要时取消注释）
-# grep -q 'helloworld' feeds.conf.default || \
-#   echo 'src-git helloworld https://github.com/fw876/helloworld' >> feeds.conf.default
+# PassWall 官方要求把两个 feed 插到 feeds.conf.default 顶部（优先于自带 feeds）。
+grep -q 'passwall_packages' feeds.conf.default || \
+  sed -i '1i src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' feeds.conf.default
+grep -q 'passwall_luci' feeds.conf.default || \
+  sed -i '2i src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main' feeds.conf.default
+head -5 feeds.conf.default
