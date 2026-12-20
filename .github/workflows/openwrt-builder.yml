@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 350
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Initialization environment
         env:
@@ -110,7 +110,7 @@ jobs:
           ls -la
 
       - name: Upload firmware
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CR660X_firmware${{ env.FILE_DATE }}
           path: ${{ env.FIRMWARE }}
