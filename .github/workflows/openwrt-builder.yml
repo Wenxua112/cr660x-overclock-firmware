@@ -74,7 +74,7 @@ jobs:
           fi
           echo "--- required packages ---"
           fail=0
-          for p in luci-app-openclash luci-app-autoreboot luci-theme-argon dnsmasq-full; do
+          for p in luci-app-passwall sing-box xray-core luci-app-autoreboot luci-theme-argon dnsmasq-full; do
             if grep -q "^CONFIG_PACKAGE_${p}=y" .config; then
               echo "OK: $p"
             else
