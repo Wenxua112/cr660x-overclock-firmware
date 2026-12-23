@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 env:
-  REPO_URL: https://github.com/immortalwrt/immortalwrt
-  REPO_BRANCH: v24.10.4
+  REPO_URL: https://github.com/padavanonly/immortalwrt
+  REPO_BRANCH: mt7915_mtwifi
   CONFIG_FILE: .config.seed
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy-part2.sh
@@ -74,7 +74,7 @@ jobs:
           fi
           echo "--- required packages ---"
           fail=0
-          for p in luci-app-passwall sing-box xray-core hysteria geoview luci-app-turboacc kmod-tcp-bbr kmod-nft-fullcone luci-app-autoreboot luci-theme-argon dnsmasq-full; do
+          for p in luci-app-passwall xray-core hysteria luci-app-mtwifi luci-app-turboacc-mtk luci-app-autoreboot luci-theme-argon dnsmasq-full; do
             if grep -q "^CONFIG_PACKAGE_${p}=y" .config; then
               echo "OK: $p"
             else
