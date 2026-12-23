@@ -52,6 +52,13 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: Replace golang
+        run: |
+          cd openwrt
+          rm -rf feeds/packages/lang/golang
+          git clone --depth 1 https://github.com/sbwml/packages_lang_golang -b 25.x feeds/packages/lang/golang
+          ./scripts/feeds install -f golang
+
       - name: Load custom configuration (diy-part2)
         run: |
           [ -e files ] && mv files openwrt/files
@@ -74,7 +81,7 @@ jobs:
           fi
           echo "--- required packages ---"
           fail=0
-          for p in luci-app-passwall xray-core hysteria luci-app-mtwifi luci-app-turboacc-mtk luci-app-autoreboot luci-theme-argon dnsmasq-full; do
+          for p in luci-app-passwall sing-box xray-core hysteria geoview luci-app-mtwifi luci-app-turboacc-mtk luci-app-autoreboot luci-theme-argon dnsmasq-full; do
             if grep -q "^CONFIG_PACKAGE_${p}=y" .config; then
               echo "OK: $p"
             else
