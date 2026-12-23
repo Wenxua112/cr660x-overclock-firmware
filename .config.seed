@@ -1,33 +1,23 @@
-# CR660x 最小配置种子（2026-12-19 xuan 拍板版）
-# 只加：OpenClash + 定时重启 + Argon 主题。代理以 hy2 为主。
+# CR6608 ImmortalWrt 24.10.4 (xuan 2026-12-23)
 CONFIG_TARGET_ramips=y
 CONFIG_TARGET_ramips_mt7621=y
-CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi_mi-router-cr660x=y
-
-# --- 插件（仅此三样）---
+CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi_mi-router-cr6608=y
 CONFIG_PACKAGE_luci-app-passwall=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox=y
-CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Hysteria=y
 CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray=y
+CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Hysteria=y
+CONFIG_PACKAGE_luci-app-passwall_INCLUDE_SingBox=y
+CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Geoview=y
+CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Geodata=y
 CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Haproxy=n
+CONFIG_PACKAGE_luci-app-turboacc=y
+CONFIG_PACKAGE_luci-app-turboacc_INCLUDE_BBR_CCA=y
+CONFIG_PACKAGE_luci-app-turboacc_INCLUDE_NFT_FULLCONE=y
+CONFIG_PACKAGE_luci-app-turboacc_INCLUDE_OFFLOADING=y
+CONFIG_PACKAGE_luci-app-turboacc_INCLUDE_SHORTCUT_FE=n
+CONFIG_PACKAGE_luci-app-turboacc_INCLUDE_SHORTCUT_FE_CM=n
 CONFIG_PACKAGE_luci-app-autoreboot=y
 CONFIG_PACKAGE_luci-theme-argon=y
-
-# OpenClash 依赖 dnsmasq-full（与默认 dnsmasq 冲突，显式切换）
 CONFIG_PACKAGE_dnsmasq-full=y
-# CONFIG_PACKAGE_dnsmasq is not set
-
-# 注意：
-# 1) LEDE 源码默认包集合可能自带其它 luci-app（defconfig 展开后才知道）。
-#    第一次编译后核对 config.buildinfo，如有不需要的默认插件，
-#    在这里逐个加 "# CONFIG_PACKAGE_xxx is not set" 再编第二版精简。
-# 2) 包名在 Heleguo 源码/feeds 里是否存在未实测，defconfig 会静默丢弃
-#    不存在的包；workflow 的 Verify 步骤会检查这三个包是否真的选上。
-# 3) 超频 1000MHz 不是 config 项，靠 diy-part2 里的 5.10 内核 PLL 补丁。
-
-# --- 精简 LEDE 默认插件（2026-12-19 第一次 verify 后）---
-# 保留 luci-app-firewall、luci-app-mtk（闭源 WiFi 配置）、
-# luci-app-package-manager 和 bootstrap 主题。
 CONFIG_PACKAGE_luci-app-arpbind=n
 CONFIG_PACKAGE_luci-app-filetransfer=n
 CONFIG_PACKAGE_luci-app-oui=n
@@ -42,6 +32,3 @@ CONFIG_PACKAGE_luci-app-vlmcsd=n
 CONFIG_PACKAGE_luci-app-vsftpd=n
 CONFIG_PACKAGE_luci-app-webadmin=n
 CONFIG_PACKAGE_luci-app-wireguard=n
-CONFIG_PACKAGE_luci-app-turboacc=y
-CONFIG_PACKAGE_luci-app-turboacc_INCLUDE_BBR_CCA=y
-CONFIG_PACKAGE_luci-app-turboacc_INCLUDE_FULLCONENAT=y
