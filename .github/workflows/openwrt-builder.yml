@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 env:
-  REPO_URL: https://github.com/Heleguo/lede
-  REPO_BRANCH: master
+  REPO_URL: https://github.com/immortalwrt/immortalwrt
+  REPO_BRANCH: v24.10.4
   CONFIG_FILE: .config.seed
   DIY_P1_SH: diy-part1.sh
   DIY_P2_SH: diy-part2.sh
@@ -66,7 +66,7 @@ jobs:
           make defconfig
           echo "--- selected device ---"
           grep '^CONFIG_TARGET.*DEVICE.*=y' .config || true
-          if ! grep -q 'CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi_mi-router-cr660x=y' .config; then
+          if ! grep -q 'CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi_mi-router-cr6608=y' .config; then
             echo "::error::CR660x device symbol not selected after defconfig."
             echo "Available xiaomi devices in this source tree:"
             grep -E '^#? ?CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi' .config || true
@@ -74,7 +74,7 @@ jobs:
           fi
           echo "--- required packages ---"
           fail=0
-          for p in luci-app-passwall sing-box xray-core luci-app-autoreboot luci-theme-argon dnsmasq-full; do
+          for p in luci-app-passwall sing-box xray-core hysteria geoview luci-app-turboacc kmod-tcp-bbr kmod-nft-fullcone luci-app-autoreboot luci-theme-argon dnsmasq-full; do
             if grep -q "^CONFIG_PACKAGE_${p}=y" .config; then
               echo "OK: $p"
             else
